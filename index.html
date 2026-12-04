@@ -128,6 +128,12 @@
     .lead em, .big em { color: var(--accent); font-style: normal; }
     .note { margin: 1.4rem 0 0; color: var(--muted); font: 300 .95rem/1.5 var(--sans); padding-left: 1.4rem; position: relative; max-width: 28ch; }
     .note::before { content: ""; position: absolute; left: 0; top: .8em; width: .8rem; height: 1px; background: var(--accent); }
+    /* a shortcut past the scroll story, for people in a hurry */
+    .jump { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.6rem; padding: .6rem 1.1rem; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); text-decoration: none; background: color-mix(in srgb, var(--paper) 70%, transparent); transition: background .2s, color .2s; }
+    .jump:hover { background: var(--accent); color: var(--on-accent); }
+    .jump span { display: inline-block; animation: nudge 1.8s ease-in-out infinite; }
+    @keyframes nudge { 50% { transform: translateY(3px); } }
+    @media (prefers-reduced-motion: reduce) { .jump span { animation: none; } }
     .big { margin: 0; font: 200 clamp(2.1rem, 4.2vw, 3.6rem)/1.06 var(--sans); letter-spacing: -.04em; }
     .big em { font-weight: 300; }
     .sub { margin: 1.2rem 0 0; color: var(--muted); max-width: 34ch; font-weight: 300; }
@@ -141,6 +147,7 @@
 
     /* ---------- sections ---------- */
     .panel { border-top: 1px solid var(--rule); padding-block: clamp(2.5rem, 6vw, 4.5rem); background: color-mix(in srgb, var(--paper) 68%, transparent); }
+    .panel { scroll-margin-top: 3.6rem; }                 /* land below the fixed top bar */
     .label { display: flex; align-items: baseline; gap: .8rem; margin-bottom: clamp(1.5rem, 4vw, 3rem); }
     .label .no { color: var(--accent); white-space: nowrap; }
     .label h2 { margin: 0; font: 200 clamp(2rem, 5vw, 3.4rem)/1 var(--sans); letter-spacing: -.045em; }
@@ -269,6 +276,7 @@
             </h1>
             <p class="lead">I build machine learning pipelines, language-model tools and automation that <em>solve real problems.</em></p>
             <p class="note">&ldquo;Here and there, but mostly in the code.&rdquo;</p>
+            <a class="jump mono" href="#work" id="jump">See work <span aria-hidden="true">&darr;</span></a>
           </div>
           <div class="cap" data-i="1">
             <p class="kicker mono"><b>(a)</b><span>Machine learning</span></p>
@@ -954,6 +962,15 @@
   })();
   </script>
   <script>
+    // "See work": glide down past the scroll story (or jump, for reduced motion).
+    document.getElementById('jump').addEventListener('click', function (e) {
+      var work = document.getElementById('work');
+      if (!work) return;
+      e.preventDefault();
+      var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      work.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+      if (history.replaceState) history.replaceState(null, '', '#work');
+    });
     // Switched-off projects: no navigation, just a short notice.
     document.querySelectorAll('.row.off').forEach(function (row) {
       var note = row.querySelector(".off-note");
