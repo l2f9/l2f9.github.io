@@ -17,7 +17,7 @@
   <meta property="og:image" content="https://l2f9.github.io/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mohammed Nugdalla, a dotted portrait with a small figure waving">
+  <meta property="og:image:alt" content="Mohammed Nugdalla, AI software engineer, next to a waving pixel figure in a green hoodie made of dots">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://l2f9.github.io/og.jpg">
 
@@ -76,6 +76,7 @@
     .skip { position: absolute; left: -999px; top: .5rem; background: var(--ink); color: var(--paper); padding: .5rem .9rem; z-index: 200; }
     .skip:focus { left: .5rem; }
     .mono { font-family: var(--mono); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; }
+    html { -webkit-tap-highlight-color: transparent; }   /* no blue boxes on tap (Android) */
     .page { max-width: 1240px; margin-inline: auto; padding-inline: var(--pad); overflow-wrap: anywhere; }
 
     /* ---------- the stage: one fixed canvas behind everything, the little guy above it ---------- */
@@ -96,13 +97,20 @@
     .right { display: flex; align-items: center; gap: 1.1rem; }
     .theme { font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--muted); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: .28rem .8rem; cursor: pointer; transition: color .2s, border-color .2s; }
     .theme:hover { color: var(--accent); border-color: var(--accent); }
+    /* the photo, small and round, like an account picture; it leads to the contact section */
+    .avatar { position: relative; display: inline-block; flex: none; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--paper); border: 1px solid var(--rule); transition: border-color .2s, transform .2s; }
+    .avatar canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
+    .avatar .ini { position: absolute; inset: 0; display: grid; place-items: center; font: 500 .62rem/1 var(--mono); color: var(--muted); letter-spacing: .04em; }
+    .avatar.drawn .ini { display: none; }
+    .avatar::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 28%; height: 28%; border-radius: 50%; background: var(--accent); border: 2px solid var(--paper); }
     .clock { display: flex; align-items: center; gap: .55rem; color: var(--muted); }
     .dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 2.4s ease-in-out infinite; }
     @keyframes pulse { 50% { opacity: .3; } }
 
     /* ---------- the story: scroll drives the dots ---------- */
     .story { height: 340vh; position: relative; }
-    .sticky { position: sticky; top: 0; height: 100vh; pointer-events: none; }
+    /* svh: the height with the phone's address bar showing, so nothing sits under it */
+    .sticky { position: sticky; top: 0; height: 100vh; height: 100svh; pointer-events: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     .sticky .page { position: relative; height: 100%; }
     .cap { position: absolute; left: var(--pad); top: 50%; width: min(31rem, 42vw); transform: translateY(-46%); opacity: 0; transition: opacity .7s ease, transform .9s cubic-bezier(.2, .7, .2, 1); visibility: hidden; }
     .cap[data-i="0"] { width: min(38rem, 50vw); }
@@ -134,7 +142,7 @@
     /* ---------- sections ---------- */
     .panel { border-top: 1px solid var(--rule); padding-block: clamp(2.5rem, 6vw, 4.5rem); background: color-mix(in srgb, var(--paper) 68%, transparent); }
     .label { display: flex; align-items: baseline; gap: .8rem; margin-bottom: clamp(1.5rem, 4vw, 3rem); }
-    .label .no { color: var(--accent); }
+    .label .no { color: var(--accent); white-space: nowrap; }
     .label h2 { margin: 0; font: 200 clamp(2rem, 5vw, 3.4rem)/1 var(--sans); letter-spacing: -.045em; }
     .label h2 em { font-style: normal; color: var(--accent); font-weight: 300; }
 
@@ -176,7 +184,12 @@
     .tools { font-family: var(--mono); font-size: .84rem; line-height: 2; }
     .tools i { color: var(--accent); font-style: normal; padding-inline: .45rem; }
 
-    .contact h2 { margin: 0; font: 200 clamp(3rem, 11vw, 9rem)/.92 var(--sans); letter-spacing: -.06em; }
+    .who { display: flex; align-items: center; gap: 1rem; margin-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+    .who .avatar { width: 4.5rem; height: 4.5rem; }
+    .who .avatar .ini { font-size: 1rem; }
+    .who strong { display: block; font: 400 1.15rem/1.3 var(--sans); letter-spacing: -.015em; }
+    .who span { color: var(--muted); font-size: .9rem; font-weight: 300; }
+    .contact h2 { margin: 0;font: 200 clamp(3rem, 11vw, 9rem)/.92 var(--sans); letter-spacing: -.06em; }
     .contact h2 em { color: var(--accent); font-style: normal; font-weight: 300; }
     .mail { display: inline-block; margin-top: clamp(1.5rem, 4vw, 2.5rem); font: 300 clamp(1.3rem, 3.4vw, 2.4rem)/1.2 var(--sans); letter-spacing: -.03em; text-decoration: none; background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 2px no-repeat; padding-bottom: .15em; transition: background-size .3s, color .3s; }
     .mail:hover { background-size: 100% 100%; color: var(--on-accent); }
@@ -207,7 +220,8 @@
       .cap[data-i="0"] { width: calc(100% - 2 * var(--pad)); }
       .cap.on { transform: none; }
       h1 { font-size: clamp(2.8rem, 15vw, 4.6rem); }
-      .lead, .note { display: none; }
+      .note { display: none; }
+      .lead { margin-top: 1rem; font-size: 1.05rem; }
       .kicker { margin-bottom: .9rem; }
       .progress { display: none; }
       .row { grid-template-columns: 2.6rem minmax(0, 1fr); }
@@ -283,13 +297,13 @@
         <ol class="index">
           <li class="row">
             <span class="n">01</span>
-            <div><h3><a href="https://hoodiesbus.pages.dev/" target="_blank" rel="noopener noreferrer">HoodiesBus <span aria-hidden="true">&nearr;</span></a></h3><p>A hoodie designer in real-time 3D. Pick a real hoodie and it rests as a cloud of dots; tap a sleeve, the hood or the pocket and that part turns into cloth you can colour, pattern, finish and put your own picture on. Open source.</p></div>
-            <span class="stack">Next.js / Three.js / Node.js</span>
+            <div><h3><a href="https://l2f9.github.io/ishara-demo/" target="_blank" rel="noopener noreferrer">Ishara <small><bdi lang="ar">إشارة</bdi> &middot; live demo</small> <span aria-hidden="true">&nearr;</span></a></h3><p>Turns hand signs into Arabic and English text and speech, right in the browser. MediaPipe tracks the hands and a small TensorFlow.js network learns on the device, so the camera video never leaves it. Still in development.</p></div>
+            <span class="stack">TypeScript / React / TensorFlow.js</span>
           </li>
           <li class="row">
             <span class="n">02</span>
-            <div><h3>Marketplace Data Extraction</h3><p>Parses a marketplace's embedded data into typed models, with rate limiting and logging, and exports multi-sheet Excel (73 subcategories and 45 merchants in one clean run).</p></div>
-            <span class="stack">Python / Selenium / pandas</span>
+            <div><h3><a href="https://hoodiesbus.pages.dev/" target="_blank" rel="noopener noreferrer">HoodiesBus <span aria-hidden="true">&nearr;</span></a></h3><p>A hoodie designer in real-time 3D. Pick a real hoodie and it rests as a cloud of dots; tap a sleeve, the hood or the pocket and that part turns into cloth you can colour, pattern, finish and put your own picture on. Open source.</p></div>
+            <span class="stack">Next.js / Three.js / Node.js</span>
           </li>
           <li class="row">
             <span class="n">03</span>
@@ -308,22 +322,16 @@
           </li>
           <li class="row">
             <span class="n">06</span>
+            <div><h3>Marketplace Data Extraction</h3><p>Parses a marketplace's embedded data into typed models, with rate limiting and logging, and exports multi-sheet Excel (73 subcategories and 45 merchants in one clean run).</p></div>
+            <span class="stack">Python / Selenium / pandas</span>
+          </li>
+          <li class="row">
+            <span class="n">07</span>
             <div><h3>DEX Screening Bot</h3><p>Filters crypto markets by market cap, volume and price change, so nobody has to watch charts at 3am.</p></div>
             <span class="stack">Python / APIs / Crypto</span>
           </li>
-          <li class="row off">
-            <span class="n">07</span>
-            <div><h3><a href="#work" class="off-link" aria-disabled="true">M365 Copilot Adoption</a></h3><p>A bilingual, Arabic and English overview of how I can support Microsoft 365 Copilot rollout.</p><p class="off-note mono" role="status" hidden>Currently unreachable.</p></div>
-            <span class="stack">Arabic / English / Copilot</span>
-          </li>
           <li class="row soon">
             <span class="n">08</span>
-            <div><h3>Ishara</h3><p>Something new, currently in the works.</p></div>
-            <span class="stack">In progress</span>
-            <span class="soon-tag mono">Coming soon</span>
-          </li>
-          <li class="row soon">
-            <span class="n">09</span>
             <div><h3>Digital Hospital Platform</h3><p>Something new, currently in the works.</p></div>
             <span class="stack">In progress</span>
             <span class="soon-tag mono">Coming soon</span>
@@ -335,6 +343,7 @@
     <section class="panel contact" id="contact" aria-labelledby="contact-h">
       <div class="page">
         <div class="label"><span class="no mono">(02)</span><span class="mono" style="color:var(--muted)">Open to opportunities and collaborations</span></div>
+        <div class="who"><span class="avatar"><canvas data-avatar aria-hidden="true"></canvas><span class="ini" aria-hidden="true">MN</span></span><div><strong>Mohammed Nugdalla</strong><span>Doha, Qatar</span></div></div>
         <h2 id="contact-h">Let's <em>talk.</em></h2>
         <a class="mail" href="mailto:mv.vx98@gmail.com">mv.vx98@gmail.com</a>
         <div class="links mono">
@@ -357,7 +366,7 @@
     'use strict';
     document.getElementById('year').textContent = new Date().getFullYear();
     const clockEl = document.getElementById('clock');
-    const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Qatar' });
+    const fmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Qatar' });
     const tick = () => { clockEl.textContent = fmt.format(new Date()); };
     tick(); setInterval(tick, 15000);
 
@@ -377,6 +386,8 @@
     const hint = document.getElementById('hint');
     const story = document.getElementById('story');
     if (reduce) document.documentElement.classList.add('still');
+    // On touch screens a long press selects text and buzzes (Android), so the hint says tap instead.
+    if (matchMedia('(hover: none) and (pointer: coarse)').matches) hint.innerHTML = '<i></i>Tap &middot; scroll';
 
     let W, H, DPR, N = 0, SC = 1, L;                       // viewport, dpr, count, scale, layout
     let px, py, vx, vy, rnd, clsBuf, szBuf, stages = [], dark = true, ink = '#fff', accent = '#4ee08e', paper = '#000', accentDeep = '#2a8f58';
@@ -412,7 +423,7 @@
       });
     }
 
-    function buildPortrait(rand) {
+    function buildPortrait(rand, N) {
       const { lum, kind, depth } = portraitData, K = GW * GH;
       const w = new Float32Array(K), dens = new Float32Array(K), isIn = (k) => kind[k] > 20;
       for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
@@ -444,6 +455,66 @@
         X[m] = p.u; Y[m] = p.v; Z[m] = p.z; S[m] = 0.8 + 1.7 * Math.min(p.d, 1); T[m] = p.d > 0.6 ? 2 : p.d > 0.3 ? 1 : 0;
       }
       return { X, Y, S, T, Z };
+    }
+
+    /* The real portrait lives on as a small round "account" picture (header and contact),
+       drawn from the same dot map. */
+    function drawAvatars() {
+      if (!portraitData) return;
+      const zoom = 1.32, vc = -0.12;                       // crop to head and shoulders
+      document.querySelectorAll('canvas[data-avatar]').forEach((cv) => {
+        const css = cv.clientWidth; if (!css) return;
+        const dpr = Math.min(devicePixelRatio || 1, 3), size = Math.round(css * dpr);
+        cv.width = cv.height = size;
+        const o = cv.getContext('2d');
+        o.fillStyle = paper; o.fillRect(0, 0, size, size);
+        const n = Math.round(Math.min(5200, css * css * 1.15)), st = buildPortrait(mulberry(5), n);
+        const dot = Math.max(0.7, css / 46) * dpr;
+        for (let pass = 0; pass < 3; pass++) {
+          o.fillStyle = ink; o.globalAlpha = ALPHA[pass];
+          for (let i = 0; i < n; i++) {
+            if (st.T[i] !== pass) continue;
+            const s = st.S[i] * 0.55 * dot, x = (st.X[i] * zoom + 1) / 2 * size, y = ((st.Y[i] - vc) * zoom + 1) / 2 * size;
+            o.fillRect(x - s / 2, y - s / 2, s, s);
+          }
+        }
+        o.globalAlpha = 1;
+        cv.parentElement.classList.add('drawn');
+      });
+    }
+
+    /* ---------- scene 0: the little guy in the green hoodie, big and made of dots, waving ---------- */
+    function buildBuddy(rand) {
+      const rows = BODY.map((r) => r.split('')).concat(LEGS.stand.map((r) => r.split('')));
+      for (let r = 8; r <= 11; r++) rows[r][11] = '.';        // the right arm goes up to wave
+      for (let r = 2; r <= 7; r++) rows[r][11] = 'a';
+      const GR = rows.length, GC = 12, cs = 1.5 / GR, x0 = -GC / 2 * cs, y0 = -GR / 2 * cs;
+      const WT = { A: 1, a: 0.75, I: 1.05, P: 0.1 }, cells = [];
+      let tot = 0;
+      rows.forEach((row, r) => row.forEach((ch, c) => { if (ch in WT) { cells.push({ r, c, ch }); tot += WT[ch]; } }));
+      const body = Math.round(N * 0.9), pts = [];
+      let left = body;
+      cells.forEach((cell, k) => {
+        const m = k === cells.length - 1 ? left : Math.min(left, Math.round(body * WT[cell.ch] / tot));
+        left -= m;
+        const g = Math.max(1, Math.ceil(Math.sqrt(m))), inset = 0.1;
+        for (let q = 0; q < m; q++) {                       // a jittered grid inside each pixel, so pixels read as tiles
+          const gx = (q % g + 0.2 + rand() * 0.6) / g, gy = (((q / g) | 0) % g + 0.2 + rand() * 0.6) / g;
+          const u = x0 + (cell.c + inset + gx * (1 - 2 * inset)) * cs, v = y0 + (cell.r + inset + gy * (1 - 2 * inset)) * cs;
+          const green = cell.ch === 'A' || cell.ch === 'a';
+          pts.push({ u, v, s: cell.ch === 'a' ? 1.7 : cell.ch === 'P' ? 1 : 2.4, t: cell.ch === 'P' ? 0 : 2, c: green ? 1 : 0,
+            z: cell.ch === 'P' || cell.ch === 'I' ? 1 : 0.6, arm: cell.c === 11 && cell.r >= 2 && cell.r <= 7 ? 1 : 0 });
+        }
+      });
+      while (pts.length < N) {                              // the rest drift around him as faint dust
+        const a = rand() * 6.2832, d = 0.75 + Math.pow(rand(), 0.7) * 0.75;
+        pts.push({ u: Math.cos(a) * d, v: Math.sin(a) * d, s: 0.9, t: 0, c: 0, z: 0.1, arm: 0 });
+      }
+      pts.forEach((p) => { p.key = p.u + (rand() - 0.5) * 0.12; });
+      pts.sort((p, q) => p.key - q.key);
+      const X = new Float32Array(N), Y = new Float32Array(N), S = new Float32Array(N), T = new Uint8Array(N), Z = new Float32Array(N), C = new Uint8Array(N), ARM = new Uint8Array(N);
+      pts.forEach((p, i) => { X[i] = p.u; Y[i] = p.v; S[i] = p.s; T[i] = p.t; Z[i] = p.z; C[i] = p.c; ARM[i] = p.arm; });
+      return { X, Y, S, T, Z, C, ARM, PV: [x0 + 11.5 * cs, y0 + 8 * cs] };   // PV: the shoulder the arm swings from
     }
 
     /* ---------- scenes 1-3 ---------- */
@@ -512,11 +583,15 @@
 
     function layout() {
       const mobile = W < 820;
-      const u = mobile ? Math.min(W * 0.44, H * 0.29) : Math.min(H * 0.47, W * 0.31);
+      let u = mobile ? Math.min(W * 0.44, H * 0.29) : Math.min(H * 0.47, W * 0.31), cy = mobile ? H * 0.36 : H * 0.52;
+      if (mobile && caps[0].offsetHeight) {                  // phones: fit him between the top bar and the intro text
+        const top = 60, bottom = Math.min(H, viewH) - 88 - caps[0].offsetHeight - 16, room = bottom - top;
+        if (room > 80) { u = Math.min(u, room / 1.7); cy = top + room / 2; }
+      }
       L = {
         mobile, u,
         cx: mobile ? W * 0.5 : W * 0.70,
-        cy: mobile ? H * 0.36 : H * 0.52,
+        cy,
         net: mobile ? { l: W * 0.10, r: W * 0.90, t: H * 0.14, b: H * 0.52 } : { l: W * 0.52, r: W * 0.94, t: H * 0.22, b: H * 0.80 },
         name: mobile ? { l: W * 0.10, r: W * 0.90, t: H * 0.10, b: H * 0.50 } : { l: W * 0.52, r: W * 0.94, t: H * 0.22, b: H * 0.78 },
       };
@@ -524,7 +599,9 @@
     function placePortrait(st) {                           // unit space -> screen
       const X = new Float32Array(N), Y = new Float32Array(N);
       for (let i = 0; i < N; i++) { X[i] = L.cx + st.X[i] * L.u; Y[i] = L.cy + st.Y[i] * L.u; }
-      return { ...st, X, Y, S: st.S.map((s) => s * SC) };
+      const out = { ...st, X, Y, S: st.S.map((s) => s * SC) };
+      if (st.PV) out.PV = [L.cx + st.PV[0] * L.u, L.cy + st.PV[1] * L.u];
+      return out;
     }
 
     function buildStages() {
@@ -534,18 +611,28 @@
       const pc = rgb(paper); dark = (0.299 * pc[0] + 0.587 * pc[1] + 0.114 * pc[2]) < 128;
       accentDeep = hex(rgb(accent).map((v) => v * 0.55));
       SC = clamp(L.u / 330, 0.8, 1.35) * (W < 820 ? 0.9 : 1);
-      stages = [portraitData ? placePortrait(buildPortrait(mulberry(7))) : buildField(), buildNet(mulberry(11)), buildField(), buildField()];
+      stages = [placePortrait(buildBuddy(mulberry(7))), buildNet(mulberry(11)), buildField(), buildField()];
       stages[1].S = stages[1].S.map((s) => s * SC);
       const go = () => { const st = buildName(mulberry(23)); st.S = st.S.map((s) => s * SC); stages[2] = st; };
-      if (!portraitData) loadPortrait().then((d) => { if (!d) return; portraitData = d; stages[0] = placePortrait(buildPortrait(mulberry(7))); if (reduce) stillFrame(); });
+      if (!portraitData) loadPortrait().then((d) => { if (!d) return; portraitData = d; drawAvatars(); }); else drawAvatars();
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', paper));   // the phone's address bar follows the chosen theme
       const fonts = document.fonts;
       if (!fonts || !fonts.load) return go();
       Promise.race([fonts.load('400 100px "Aref Ruqaa"', 'محمد'), new Promise((r) => setTimeout(r, 2500))]).then(go, go);
     }
 
     /* ---------- particles ---------- */
+    /* Phones (Android Chrome above all) change the viewport height every time the address bar
+       slides in or out, which used to rebuild every scene mid-scroll and make the page jump.
+       The stage now uses the tallest height (address bar hidden) and ignores those changes. */
+    const tallProbe = document.createElement('div');
+    tallProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';
+    document.body.appendChild(tallProbe);
+    const tallH = () => Math.max(innerHeight, tallProbe.offsetHeight || 0);
+    let viewH = innerHeight;                               // what is visible right now (for the little guy's floor)
     function resize() {
-      W = innerWidth; H = innerHeight;
+      W = innerWidth; H = tallH(); viewH = innerHeight;
+      for (const c of [canvas, npcCanvas]) c.style.height = H + 'px';
       DPR = Math.min(devicePixelRatio || 1, W < 820 ? 1.5 : 2);
       for (const c of [canvas, npcCanvas]) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); }
       const n = W < 820 ? 4200 : 8000;
@@ -611,7 +698,7 @@
     const bits = [];
     const say = (s, d = 1.7) => { npc.say = s; npc.sayT = d; };
     const pick = (a) => a[(Math.random() * a.length) | 0];
-    const floorY = () => H - 14;
+    const floorY = () => Math.min(H, viewH) - 14;          // stays above the phone's address bar
     const gone = () => npc.state === 'away';
 
     function confetti(x, y, n) {
@@ -759,11 +846,18 @@
       if (ptr.active) { parX = (ptr.x / W - 0.5) * 34 * SC; parY = (ptr.y / H - 0.5) * 20 * SC; }
       const tint = tints[si] * (1 - e) + tints[Math.min(si + 1, 3)] * e;
       const jit = scrollVel * 2.2, intro = introT < 2.4;
+      const wp = (t + 0.6) % 5.5, wave = A.ARM && wp < 2.2 ? Math.sin(wp / 2.2 * Math.PI * 4) * 0.32 * Math.sin(wp / 2.2 * Math.PI) : 0;   // a wave every few seconds
       const npcOn = !reduce && !gone() && npc.x > -40 && npc.x < W + 40, nX = npc.x, nY = floorY() - npc.z - 26, NR = 78 * SC, NR2 = NR * NR;
 
       for (let i = 0; i < N; i++) {
         let tx = A.X[i] * (1 - e) + B.X[i] * e, ty = A.Y[i] * (1 - e) + B.Y[i] * e;
-        if (w0 > 0) { const z = A.Z ? 0.2 + 1.2 * A.Z[i] : 0.6; tx += parX * w0 * z; ty += parY * w0 * z; }
+        if (w0 > 0) {
+          if (wave && A.ARM[i]) {                           // the raised arm swings from the shoulder
+            const dx = tx - A.PV[0], dy = ty - A.PV[1], ca = Math.cos(wave * w0), sa = Math.sin(wave * w0);
+            tx = A.PV[0] + dx * ca - dy * sa; ty = A.PV[1] + dx * sa + dy * ca;
+          }
+          const z = A.Z ? 0.2 + 1.2 * A.Z[i] : 0.6; tx += parX * w0 * z; ty += parY * w0 * z;
+        }
         const kk = intro ? K * clamp((introT - rnd[i] * 1.3) * 2.2, 0, 1) : K;
         let ax = (tx - px[i]) * kk, ay = (ty - py[i]) * kk;
         ax += Math.sin(t * 1.9 + rnd[i] * 60) * 0.010 * m; ay += Math.cos(t * 1.6 + rnd[i] * 50) * 0.010 * m;
@@ -802,6 +896,7 @@
       for (let i = 0; i < N; i++) {
         let s = A.S[i] * (1 - e) + B.S[i] * e, c = rnd[i] < tint ? 1 : 0;
         const tier = e < 0.5 ? A.T[i] : B.T[i];
+        if (A.C && w0 > 0.5 && A.C[i]) c = 1;               // his hoodie is green
         if (useNet && net.EL[i] !== 255) {                  // signals travelling through the network
           const g = (net.EL[i] + net.ET[i]) / 3;
           for (let q = 0; q < 3; q++) { const ph = (t * 0.28 + q / 3) % 1.2 - 0.1; if (Math.abs(g - ph) < 0.035) { c = 1; s *= 1.9; break; } }
@@ -833,7 +928,11 @@
 
     /* ---------- start ---------- */
     let rt;
-    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { resize(); onScroll(); }, 160); });
+    addEventListener('resize', () => {
+      viewH = innerHeight;
+      if (innerWidth === W && tallH() === H) return;      // only the address bar moved: nothing to rebuild
+      clearTimeout(rt); rt = setTimeout(() => { resize(); onScroll(); }, 160);
+    });
     for (const q of ['(prefers-color-scheme: dark)', '(prefers-color-scheme: light)']) matchMedia(q).addEventListener('change', buildStages);
     const rootEl = document.documentElement, themeBtn = document.getElementById('theme');
     const isDarkNow = () => { const c = rgb(getComputedStyle(rootEl).getPropertyValue('--paper')); return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) < 128; };
