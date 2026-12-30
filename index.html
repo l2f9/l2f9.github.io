@@ -130,7 +130,12 @@
     .note::before { content: ""; position: absolute; left: 0; top: .8em; width: .8rem; height: 1px; background: var(--accent); }
     /* a shortcut past the scroll story, for people in a hurry */
     .jump { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.6rem; padding: .6rem 1.1rem; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); text-decoration: none; background: color-mix(in srgb, var(--paper) 70%, transparent); transition: background .2s, color .2s; }
+    .jump + .jump { margin-inline-start: .6rem; }
+    .jump.enter { background: var(--accent); color: var(--on-accent); }
+    .jump b { font-weight: inherit; } .jump i { font-style: normal; white-space: pre; margin-inline-end: -.5rem; } .jump.enter { font-weight: 500; }
     .jump:hover { background: var(--accent); color: var(--on-accent); }
+    @media (max-width: 360px) { .jump i { display: none; } }
+    .jump.enter:hover { background: transparent; color: var(--accent); }
     .jump span { display: inline-block; animation: nudge 1.8s ease-in-out infinite; }
     @keyframes nudge { 50% { transform: translateY(3px); } }
     @media (prefers-reduced-motion: reduce) { .jump span { animation: none; } }
@@ -292,6 +297,7 @@
       <header class="bar mono">
         <a href="#top" aria-label="Back to top"><span class="logo-long">M. Nugdalla</span><span class="logo-short">M.N</span></a>
         <nav aria-label="Primary">
+          <a href="room/" class="room">Room</a>
           <a href="#work">Work</a>
           <a href="#contact">Contact</a>
         </nav>
@@ -316,6 +322,7 @@
             <p class="lead">I build machine learning pipelines, language-model tools and automation that <em>solve real problems.</em></p>
             <p class="note">&ldquo;Here and there, but mostly in the code.&rdquo;</p>
             <a class="jump mono" href="#work" id="jump">See work <span aria-hidden="true">&darr;</span></a>
+            <a class="jump enter room mono" href="room/"><i>Step into my </i>3D room <b aria-hidden="true">&rarr;</b></a>
           </div>
           <div class="cap" data-i="1">
             <p class="kicker mono"><b>(a)</b><span>Machine learning</span></p>
