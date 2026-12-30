@@ -258,6 +258,32 @@
     @media (prefers-reduced-motion: reduce) { h1 .line > span, .dot { animation: none; } }
   </style>
   <noscript><style>.story { height: auto; padding: 8rem 0 3rem; } .sticky { position: static; height: auto; } .sticky .page { height: auto; } .cap { position: static; opacity: 1; visibility: visible; transform: none; margin-bottom: 2.5rem; width: auto; } #stage, #npc, .hint, .progress { display: none; }</style></noscript>
+  <script>
+    // Anonymous visit counts, kept by our own small service. No cookies, no names, only daily totals.
+    // Open once with ?me=1 to leave your own browser out of the numbers, ?me=0 to undo.
+    (() => {
+      const api = 'https://ishara-api.ishara-api.workers.dev/api/hit', host = 'l2f9.github.io', q = new URLSearchParams(location.search), seen = new Set();
+      let off = false, fresh = 0; const framed = window.self !== window.top;   // on the monitor in the room: count its clicks, not another visit
+      try {
+        if (q.get('me') === '1') localStorage.setItem('visits.off', '1'); if (q.get('me') === '0') localStorage.removeItem('visits.off');
+        off = !!localStorage.getItem('visits.off');
+        if (!off && !framed && !localStorage.getItem('visits.portfolio')) { localStorage.setItem('visits.portfolio', '1'); fresh = 1; }
+      } catch (e) {}
+      if (off || location.hostname !== host || navigator.webdriver) return;
+      const count = (e, more) => { if (seen.has(e)) return; seen.add(e); try { fetch(api, { method: 'POST', body: JSON.stringify({ s: 'portfolio', e, ...more }), keepalive: true }).catch(() => {}); } catch (x) {} };
+      const from = () => {
+        const tag = (q.get('from') || q.get('utm_source') || '').toLowerCase(); if (tag) return tag;
+        if (!document.referrer) return 'direct';
+        let h = ''; try { h = new URL(document.referrer).hostname; } catch (e) {}
+        if (h === host) return 'direct'; if (h === 't.co' || h === 'x.com') return 'x'; if (h === 'lnkd.in') return 'linkedin';
+        return ['linkedin', 'whatsapp', 'instagram', 'facebook', 'google', 'bing', 'github'].find((n) => h.includes(n)) || 'other';
+      };
+      if (!framed) count('visit', { from: from(), phone: matchMedia('(pointer: coarse)').matches ? 1 : 0, fresh });
+      const names = [['mailto:', 'email'], ['linkedin.com', 'linkedin'], ['/ishara-demo', 'ishara'], ['hoodiesbus', 'hoodiesbus'], ['/madd-cafe', 'madd-cafe'], ['thermal-bag', 'thermal-bag'], ['github.com', 'github']];
+      const link = (e) => { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; const m = a.classList.contains('room') ? [0, 'room'] : names.find(([k]) => a.href.includes(k)); if (m) count('click:' + m[1]); };
+      document.addEventListener('click', link, true); document.addEventListener('auxclick', (e) => { if (e.button === 1) link(e); }, true);
+    })();
+  </script>
 </head>
 <body>
   <a class="skip" href="#work">Skip to work</a>
